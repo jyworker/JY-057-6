@@ -304,5 +304,52 @@ INSERT INTO `hm_welfare_story` (`story_id`, `title`, `content`, `location`, `hel
 VALUES ('story_001', '春节的温暖', '在武汉的一位独居老人收到了来自平台的温暖关怀...', '湖北省', '2026-01-25', 1);
 
 -- ========================================
+-- 12. 通知表 (hm_notification) - WebSocket实时推送系统
+-- ========================================
+DROP TABLE IF EXISTS `hm_notification`;
+CREATE TABLE `hm_notification` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `notification_id` VARCHAR(64) NOT NULL COMMENT '通知唯一标识',
+  `user_id` VARCHAR(64) NOT NULL COMMENT '接收用户ID',
+  `type` VARCHAR(32) NOT NULL COMMENT '通知类型（MOTHER_REPLY:妈妈回复 ACHIEVEMENT_UNLOCKED:成就解锁 WELFARE_CONTRIBUTION:公益贡献）',
+  `title` VARCHAR(128) NOT NULL COMMENT '通知标题',
+  `content` TEXT COMMENT '通知内容',
+  `related_id` VARCHAR(64) DEFAULT NULL COMMENT '关联业务ID',
+  `related_type` VARCHAR(32) DEFAULT NULL COMMENT '关联业务类型',
+  `extra_data` TEXT DEFAULT NULL COMMENT '扩展数据（JSON格式）',
+  `is_read` TINYINT(1) DEFAULT 0 COMMENT '是否已读（1:已读 0:未读）',
+  `read_time` DATETIME DEFAULT NULL COMMENT '阅读时间',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_notification_id` (`notification_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_type` (`type`),
+  KEY `idx_is_read` (`is_read`),
+  KEY `idx_create_time` (`create_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知消息表';
+
+-- ========================================
+-- 13. 通知设置表 (hm_notification_setting) - 免打扰等配置
+-- ========================================
+DROP TABLE IF EXISTS `hm_notification_setting`;
+CREATE TABLE `hm_notification_setting` (
+  `id` BIGINT(20) NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` VARCHAR(64) NOT NULL COMMENT '用户ID',
+  `mother_reply_enabled` TINYINT(1) DEFAULT 1 COMMENT '妈妈回复通知开关',
+  `achievement_enabled` TINYINT(1) DEFAULT 1 COMMENT '成就解锁通知开关',
+  `welfare_enabled` TINYINT(1) DEFAULT 1 COMMENT '公益贡献通知开关',
+  `do_not_disturb_enabled` TINYINT(1) DEFAULT 0 COMMENT '免打扰开关',
+  `do_not_disturb_start` VARCHAR(8) DEFAULT '22:00' COMMENT '免打扰开始时间（HH:mm）',
+  `do_not_disturb_end` VARCHAR(8) DEFAULT '08:00' COMMENT '免打扰结束时间（HH:mm）',
+  `vibration_enabled` TINYINT(1) DEFAULT 1 COMMENT '震动开关',
+  `sound_enabled` TINYINT(1) DEFAULT 1 COMMENT '声音开关',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='通知设置表';
+
+-- ========================================
 -- 执行完毕
 -- ========================================

@@ -10,6 +10,7 @@ import com.hugmom.back.common.ResultCode;
 import com.hugmom.back.entity.*;
 import com.hugmom.back.mapper.*;
 import com.hugmom.back.service.EchoService;
+import com.hugmom.back.service.NotificationService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,6 +51,9 @@ public class EchoServiceImpl implements EchoService {
     @Autowired
     private FamilyMemberMapper familyMemberMapper;
 
+    @Autowired
+    private NotificationService notificationService;
+
     // ========== 妈妈回复相关实现 ==========
 
     @Override
@@ -88,6 +92,8 @@ public class EchoServiceImpl implements EchoService {
 
         motherReplyMapper.insert(reply);
         log.info("妈妈回复发送成功 - replyId:{}", reply.getReplyId());
+
+        notificationService.sendMotherReplyNotification(userId, reply);
 
         return reply;
     }
@@ -352,6 +358,9 @@ public class EchoServiceImpl implements EchoService {
         // 检查并解锁成就
         checkAndUnlockAchievements(userId);
 
+        // 发送公益贡献变化通知
+        notificationService.sendWelfareContributionNotification(userId, contribution);
+
         log.info("记录公益贡献 - 用户:{}, 日期:{}", userId, today);
     }
 
@@ -498,5 +507,7 @@ public class EchoServiceImpl implements EchoService {
 
         welfareMapper.insertAchievement(achievement);
         log.info("解锁成就 - 用户:{}, 成就:{}", userId, name);
+
+        notificationService.sendAchievementNotification(userId, achievement);
     }
 }

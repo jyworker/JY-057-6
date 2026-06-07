@@ -252,3 +252,47 @@ export function getMyWelfareContribution() {
 export function getWelfareStories(page: number = 1, pageSize: number = 10) {
   return get<WelfareStoriesResponse>('/api/echo/public-welfare/stories', { page, pageSize })
 }
+
+// ========== 通知相关 ==========
+
+/**
+ * 获取通知列表
+ */
+export function getNotifications(limit: number = 20, offset: number = 0) {
+  return get<any[]>('/api/notifications', { limit, offset })
+}
+
+/**
+ * 获取未读消息数
+ */
+export function getUnreadCount() {
+  return get<number>('/api/notifications/unread-count')
+}
+
+/**
+ * 标记通知为已读
+ */
+export function markNotificationAsRead(notificationId: string) {
+  return put<void>(`/api/notifications/${notificationId}/read`, {})
+}
+
+/**
+ * 标记所有通知为已读
+ */
+export function markAllNotificationsAsRead() {
+  return put<void>('/api/notifications/read-all', {})
+}
+
+/**
+ * 获取通知设置
+ */
+export function getNotificationSettings() {
+  return get<any>('/api/notifications/settings')
+}
+
+/**
+ * 更新通知设置
+ */
+export function updateNotificationSettings(settings: any) {
+  return put<any>('/api/notifications/settings', settings)
+}

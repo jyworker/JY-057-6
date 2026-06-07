@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hugmom.back.mapper.NotificationMapper">
+
+    <resultMap id="NotificationResultMap" type="com.hugmom.back.entity.Notification">
+        <id column="id" property="id"/>
+        <result column="notification_id" property="notificationId"/>
+        <result column="user_id" property="userId"/>
+        <result column="type" property="type"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="related_id" property="relatedId"/>
+        <result column="related_type" property="relatedType"/>
+        <result column="extra_data" property="extraData"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="NotificationSettingResultMap" type="com.hugmom.back.entity.NotificationSetting">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="mother_reply_enabled" property="motherReplyEnabled"/>
+        <result column="achievement_enabled" property="achievementEnabled"/>
+        <result column="welfare_enabled" property="welfareEnabled"/>
+        <result column="do_not_disturb_enabled" property="doNotDisturbEnabled"/>
+        <result column="do_not_disturb_start" property="doNotDisturbStart"/>
+        <result column="do_not_disturb_end" property="doNotDisturbEnd"/>
+        <result column="vibration_enabled" property="vibrationEnabled"/>
+        <result column="sound_enabled" property="soundEnabled"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insertNotification" parameterType="com.hugmom.back.entity.Notification">
+        INSERT INTO hm_notification (
+            notification_id, user_id, type, title, content, related_id, related_type,
+            extra_data, is_read, create_time, update_time
+        ) VALUES (
+            #{notificationId}, #{userId}, #{type}, #{title}, #{content}, #{relatedId}, #{relatedType},
+            #{extraData}, 0, NOW(), NOW()
+        )
+    </insert>
+
+    <select id="selectUnreadNotificationsByUserId" resultMap="NotificationResultMap">
+        SELECT *
+        FROM hm_notification
+        WHERE user_id = #{userId} AND is_read = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectNotificationsByUserId" resultMap="NotificationResultMap">
+        SELECT *
+        FROM hm_notification
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="markAsRead">
+        UPDATE hm_notification
+        SET is_read = 1, read_time = NOW(), update_time = NOW()
+        WHERE notification_id = #{notificationId}
+    </update>
+
+    <update id="markAllAsRead">
+        UPDATE hm_notification
+        SET is_read = 1, read_time = NOW(), update_time = NOW()
+        WHERE user_id = #{userId} AND is_read = 0
+    </update>
+
+    <select id="countUnread" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM hm_notification
+        WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <select id="selectSettingByUserId" resultMap="NotificationSettingResultMap">
+        SELECT *
+        FROM hm_notification_setting
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insertSetting" parameterType="com.hugmom.back.entity.NotificationSetting">
+        INSERT INTO hm_notification_setting (
+            user_id, mother_reply_enabled, achievement_enabled, welfare_enabled,
+            do_not_disturb_enabled, do_not_disturb_start, do_not_disturb_end,
+            vibration_enabled, sound_enabled, create_time, update_time
+        ) VALUES (
+            #{userId}, #{motherReplyEnabled}, #{achievementEnabled}, #{welfareEnabled},
+            #{doNotDisturbEnabled}, #{doNotDisturbStart}, #{doNotDisturbEnd},
+            #{vibrationEnabled}, #{soundEnabled}, NOW(), NOW()
+        )
+    </insert>
+
+    <update id="updateSetting" parameterType="com.hugmom.back.entity.NotificationSetting">
+        UPDATE hm_notification_setting
+        SET mother_reply_enabled = #{motherReplyEnabled},
+            achievement_enabled = #{achievementEnabled},
+            welfare_enabled = #{welfareEnabled},
+            do_not_disturb_enabled = #{doNotDisturbEnabled},
+            do_not_disturb_start = #{doNotDisturbStart},
+            do_not_disturb_end = #{doNotDisturbEnd},
+            vibration_enabled = #{vibrationEnabled},
+            sound_enabled = #{soundEnabled},
+            update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteNotification">
+        DELETE FROM hm_notification
+        WHERE notification_id = #{notificationId}
+    </delete>
+
+</mapper>
